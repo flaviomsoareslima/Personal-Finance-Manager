@@ -38,12 +38,8 @@ out/
 .vscode/
 
 
-.gitattributes
-buid.gradle
-financedatabase.db
-gradlew
-gradlew.bat
-settings.gradle
-gradle
-src/test
-src/main/resources
+
+#financedatabase.db
+
+
+

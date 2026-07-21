@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
   <component name="ChangeListManager">
     <list default="true" id="e1894bd2-04af-468a-bf94-fa4370ed9dbb" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/server/finance/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/server/finance/.gitignore" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -57,7 +59,7 @@
       <option name="presentableId" value="Default" />
       <updated>1783179468741</updated>
       <workItem from="1783179482438" duration="100000" />
-      <workItem from="1784652115605" duration="324000" />
+      <workItem from="1784652115605" duration="881000" />
     </task>
     <servers />
   </component>
