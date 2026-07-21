@@ -1,0 +1,107 @@
+POST	/auth/register	Register a user
+POST	/auth/login	Login
+POST	/auth/logout	Logout
+POST	/auth/refresh	Refresh JWT
+GET	/auth/me	Get current user
+
+| Method | Endpoint             | Description     |
+| ------ | -------------------- | --------------- |
+| GET    | `/users/me`          | Get profile     |
+| PATCH  | `/users/me`          | Update profile  |
+| PATCH  | `/users/me/password` | Change password |
+| DELETE | `/users/me`          | Delete account  |
+
+
+| Method | Endpoint         | Description      |
+| ------ | ---------------- | ---------------- |
+XX| GET    | `/accounts`      | Get all accounts |XX
+| GET    | `/accounts/{id}` | Get one account  |
+XX| POST   | `/accounts`      | Create account   |XX
+| PATCH  | `/accounts/{id}` | Update account   |
+| DELETE | `/accounts/{id}` | Delete account   |
+
+
+| Method | Endpoint                      | Description                |
+| ------ | ----------------------------- | -------------------------- |
+| GET    | `/accounts/{id}/balance`      | Current balance            |
+| GET    | `/accounts/{id}/transactions` | Transactions of an account |
+
+| Method | Endpoint              |
+| ------ | --------------------- |
+| GET    | `/account-types`      |
+| GET    | `/account-types/{id}` |
+
+
+| Method | Endpoint           |
+| ------ | ------------------ |
+| GET    | `/categories`      |
+| GET    | `/categories/{id}` |
+| POST   | `/categories`      |
+| PATCH  | `/categories/{id}` |
+| DELETE | `/categories/{id}` |
+
+
+| Method | Endpoint             |
+| ------ | -------------------- |
+| GET    | `/transactions`      |
+| GET    | `/transactions/{id}` |
+| POST   | `/transactions`      |
+| PATCH  | `/transactions/{id}` |
+| DELETE | `/transactions/{id}` |
+
+
+GET /transactions?month=6
+GET /transactions?year=2026
+GET /transactions?category=3
+GET /transactions?account=5
+GET /transactions?type=income
+GET /transactions?type=expense
+GET /transactions?minValue=100
+GET /transactions?maxValue=500
+GET /transactions?startDate=2026-01-01&endDate=2026-01-31
+
+GET /transactions?search=groceries
+
+GET /transactions?page=1&limit=20
+
+GET /transactions?sort=date
+GET /transactions?sort=value
+GET /transactions?order=desc
+
+GET /transaction-types
+GET /transaction-types/{id}
+
+| Method | Endpoint        |
+| ------ | --------------- |
+| GET    | `/budgets`      |
+| GET    | `/budgets/{id}` |
+| POST   | `/budgets`      |
+| PATCH  | `/budgets/{id}` |
+| DELETE | `/budgets/{id}` |
+
+
+| Method | Endpoint                       |
+| ------ | ------------------------------ |
+| GET    | `/recurring-transactions`      |
+| GET    | `/recurring-transactions/{id}` |
+| POST   | `/recurring-transactions`      |
+| PATCH  | `/recurring-transactions/{id}` |
+| DELETE | `/recurring-transactions/{id}` |
+
+POST /recurring-transactions/{id}/pause
+POST /recurring-transactions/{id}/resume
+
+GET /dashboard
+
+GET /statistics/monthly
+GET /statistics/yearly
+GET /statistics/categories
+GET /statistics/accounts
+GET /statistics/cashflow
+
+POST /transfers
+
+GET /reports/monthly
+GET /reports/yearly
+GET /reports/export/pdf
+GET /reports/export/csv
