@@ -1,6 +1,8 @@
 package pt.flaviolima.manager.finance.service.transactions;
 
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pt.flaviolima.manager.finance.controllers.transactions.request.CreateTransactionRequest;
 
@@ -50,7 +52,7 @@ public class TransactionsService {
         );
 
         CategoriesModel category = categoriesRepository.findById(request.getCategoryId());
-        List<CategoriesModel> categoryCheck = categoriesRepository.findByUserOrUserIsNullList(user);
+        List<CategoriesModel> categoryCheck = categoriesRepository.findByUserOrUserIsNull(user);
         TransactionTypesModel type = transactionTypesRepository.findById(request.getTransactionTypeId());
 
         if (!categoryCheck.contains(category)) {
@@ -65,22 +67,15 @@ public class TransactionsService {
             throw new NegativeTransactionValueException("Transaction value must be positive");
         }
 
-        String typeName = type.getTypeTransaction();
-
-        if ("INCOME".equals(typeName)) {
-            account.setBalanceCents(account.getBalanceCents() + request.getValueTransactionCents());
-
-        } else if ("EXPENSE".equals(typeName)) {
-            account.setBalanceCents(account.getBalanceCents() - request.getValueTransactionCents());
-        } else {
-            throw new NoIncomeNorExpenseSelectedException("Transaction type must be INCOME or EXPENSE");
-        }
+        applyBalance(account, type.getTypeTransaction(), request.getValueTransactionCents());
 
 
         TransactionsModel transaction = new TransactionsModel();
         transaction.setValueTransactionCents(request.getValueTransactionCents());
         transaction.setTransactionType(type);
-        transaction.setCreatedAt(Instant.now());
+        transaction.setOccurredAt(
+                request.getOccurredAt() == null ? Instant.now() : request.getOccurredAt()
+        );
         transaction.setCategory(category);
         transaction.setAccount(account);
         transaction.setUser(user);
@@ -93,6 +88,19 @@ public class TransactionsService {
 
     public List<TransactionsModel> getTransactions(UserModel userModel) {
         return transactionsRepository.findAllByUserOrderByCreatedAtDesc(userModel);
+    }
+
+    public List<TransactionsModel> getTransactionsByPeriod(
+            UserModel user,
+            Instant startDate,
+            Instant endDate
+    ) {
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date must not be after end date");
+        }
+
+        return transactionsRepository
+                .findAllByUserAndOccurredAtBetweenOrderByOccurredAtDesc(user, startDate, endDate);
     }
 
     public TransactionsModel getTransaction(UserModel userModel, long transactionId) {
@@ -139,22 +147,31 @@ public class TransactionsService {
         }
 
 
-        if (updateTransactionRequest.getCategory() != null) {
+        if (updateTransactionRequest.getCategoryId() > 0) {
 
-            CategoriesModel categoriesModel = categoriesRepository.findByTypeCategoryAndUser(updateTransactionRequest.getCategory(), userModel);
-            if (categoriesModel == null) {
+            CategoriesModel category = categoriesRepository.findById(updateTransactionRequest.getCategoryId());
+            List<CategoriesModel> categoryCheck = categoriesRepository.findByUserOrUserIsNull(userModel);
+
+            if (category == null) {
                 throw new CategoryNotFoundException("Category does not exist or does not belong to user");
 
             }
-            transactionsModel.setCategory(categoriesModel);
+
+            if (!categoryCheck.contains(category)) {
+                throw new CategoryDoesNotBelongToUserException("This category does not belong to the user");
+            }
+
+
+
+            transactionsModel.setCategory(category);
         }
-        //title
+
         String title = updateTransactionRequest.getTitle();
         if (title != null) {
             transactionsModel.setTitle(title);
         }
 
-        //transactionDescription
+
 
         String description = updateTransactionRequest.getTransactionDescription();
         if (description != null) {
@@ -170,7 +187,7 @@ public class TransactionsService {
         return transactionsModel;
     }
 
-    //delete
+
     @Transactional
     public void deleteTransaction(UserModel userModel, long transactionModelId) {
 
@@ -178,6 +195,8 @@ public class TransactionsService {
         if (transactionsModel == null) {
             throw new TransactionNotFoundException("Transaction not found");
         }
+
+        reverseBalance(transactionsModel);
         transactionsRepository.delete(transactionsModel);
     }
 
@@ -185,11 +204,7 @@ public class TransactionsService {
         AccountsModel accountModel = transactionModel.getAccount();
         long amount = transactionModel.getValueTransactionCents();
 
-        if ("INCOME".equals(transactionModel.getTransactionType().getTypeTransaction())) {
-            accountModel.setBalanceCents(accountModel.getBalanceCents() - amount);
-        } else {
-            accountModel.setBalanceCents(accountModel.getBalanceCents() + amount);
-        }
+        reverseBalance(accountModel, transactionModel.getTransactionType().getTypeTransaction(), amount);
 
         accountsRepository.save(accountModel);
     }
@@ -198,11 +213,41 @@ public class TransactionsService {
         AccountsModel accountModel = transactionModel.getAccount();
         long amount = transactionModel.getValueTransactionCents();
 
-        if ("INCOME".equals(transactionModel.getTransactionType().getTypeTransaction())) {
-            accountModel.setBalanceCents(accountModel.getBalanceCents() + amount);
-        } else {
-            accountModel.setBalanceCents(accountModel.getBalanceCents() - amount);
-        }
+        applyBalance(accountModel, transactionModel.getTransactionType().getTypeTransaction(), amount);
         accountsRepository.save(accountModel);
+    }
+
+    private void applyBalance(AccountsModel account, TransactionType type, long amount) {
+        switch (type) {
+            case INCOME -> account.setBalanceCents(account.getBalanceCents() + amount);
+            case EXPENSE -> account.setBalanceCents(account.getBalanceCents() - amount);
+        }
+    }
+
+    private void reverseBalance(AccountsModel account, TransactionType type, long amount) {
+        switch (type) {
+            case INCOME -> account.setBalanceCents(account.getBalanceCents() - amount);
+            case EXPENSE -> account.setBalanceCents(account.getBalanceCents() + amount);
+        }
+    }
+
+    public Page<TransactionsModel> getFilteredTransactions(
+            UserModel user,
+            Long accountId,
+            Long categoryId,
+            TransactionType type,
+            Instant startDate,
+            Instant endDate,
+            String search,
+            Pageable pageable
+    ) {
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date must not be after end date");
+        }
+
+        return transactionsRepository.findFilteredTransactions(
+                user, accountId, categoryId, type,
+                startDate, endDate, search, pageable
+        );
     }
 }

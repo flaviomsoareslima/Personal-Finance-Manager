@@ -1,7 +1,12 @@
 package pt.flaviolima.manager.finance.model;
 
-import jakarta.persistence.*;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 @Entity
 public class RecurringUnitsModel {
@@ -10,16 +15,16 @@ public class RecurringUnitsModel {
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id")
     private long id;
-    @Column(name = "type_recurring_unit", nullable = false)
-    private String typeRecurringUnit;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type_recurring_unit", nullable = false, unique = true)
+    private RecurringUnit typeRecurringUnit;
 
     public RecurringUnitsModel() {
     }
 
-    public RecurringUnitsModel(long id, String typeRecurringUnit) {
-        this.id = id;
+    public RecurringUnitsModel(RecurringUnit typeRecurringUnit) {
         this.typeRecurringUnit = typeRecurringUnit;
-
     }
 
     public long getId() {
@@ -30,11 +35,11 @@ public class RecurringUnitsModel {
         this.id = id;
     }
 
-    public String getTypeRecurringUnit() {
+    public RecurringUnit getTypeRecurringUnit() {
         return typeRecurringUnit;
     }
 
-    public void setTypeRecurringUnit(String typeRecurringUnit) {
+    public void setTypeRecurringUnit(RecurringUnit typeRecurringUnit) {
         this.typeRecurringUnit = typeRecurringUnit;
     }
 }

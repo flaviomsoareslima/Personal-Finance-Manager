@@ -3,6 +3,8 @@ package pt.flaviolima.manager.finance.controllers.transactions.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
+import java.time.Instant;
+
 public class CreateTransactionRequest {
 
     @Positive
@@ -16,6 +18,8 @@ public class CreateTransactionRequest {
 
     @Positive
     private long accountId;
+
+    private Instant occurredAt;
 
     @NotBlank
     private String title;
@@ -65,6 +69,14 @@ public class CreateTransactionRequest {
 
     public void setAccountId(long accountId) {
         this.accountId = accountId;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
+    }
+
+    public void setOccurredAt(Instant occurredAt) {
+        this.occurredAt = occurredAt;
     }
 
     public String getTitle() {

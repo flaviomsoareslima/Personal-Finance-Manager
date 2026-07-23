@@ -65,7 +65,7 @@ public class CategoriesService {
     }
 
     public List<CategoriesModel> getCategoriesByUserAndNull(UserModel userModel) {
-        return categoriesRepository.findByUserOrUserIsNullList(userModel);
+        return categoriesRepository.findByUserOrUserIsNull(userModel);
     }
 
     public void deleteCategories(UserModel userModel, long categoriesModelId) {

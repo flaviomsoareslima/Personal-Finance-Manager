@@ -1,7 +1,6 @@
 package pt.flaviolima.manager.finance.controllers.users;
 
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -39,36 +38,27 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<Void> registerUser(@Valid @RequestBody RegisterUserRequest registerUserRequest) {
-        try {
-            userService.registerUser(
-                    registerUserRequest.getUsername(),
-                    registerUserRequest.getEmail(),
-                    registerUserRequest.getPassword()
-            );
-        } catch (EmailAlreadyInUseException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        userService.registerUser(
+                registerUserRequest.getUsername(),
+                registerUserRequest.getEmail(),
+                registerUserRequest.getPassword()
+        );
         return ResponseEntity.ok().build();
 
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> loginUser(@Valid @RequestBody LoginUserRequest loginUserRequest) {
-        try {
-           UserModel user = userService.getUserByEmailAndPassword(
-                    loginUserRequest.getEmail(),
-                    loginUserRequest.getPassword()
-            );
+        UserModel user = userService.getUserByEmailAndPassword(
+                loginUserRequest.getEmail(),
+                loginUserRequest.getPassword()
+        );
 
 
-            RefreshTokenModel refreshToken = authService.createRefreshToken(user);
-            GenerateAccessTokenResult accessToken = authService.getAccessToken(refreshToken.getToken());
-            LoginResponse loginResponse = new LoginResponse(refreshToken.getToken(), accessToken.getToken(), refreshToken.getExpireDate(), refreshToken.getExpireDate());
-            return ResponseEntity.ok(loginResponse);
-
-        } catch (EmailNotFoundException | InvalidPasswordException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(401)).build();
-        }
+        RefreshTokenModel refreshToken = authService.createRefreshToken(user);
+        GenerateAccessTokenResult accessToken = authService.getAccessToken(refreshToken.getToken());
+        LoginResponse loginResponse = new LoginResponse(refreshToken.getToken(), accessToken.getToken(), refreshToken.getExpireDate(), refreshToken.getExpireDate());
+        return ResponseEntity.ok(loginResponse);
 
     }
 

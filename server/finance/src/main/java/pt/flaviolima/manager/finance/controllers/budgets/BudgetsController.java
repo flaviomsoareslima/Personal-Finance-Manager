@@ -1,7 +1,6 @@
 package pt.flaviolima.manager.finance.controllers.budgets;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -14,9 +13,6 @@ import pt.flaviolima.manager.finance.controllers.budgets.response.GetBudgetsResp
 import pt.flaviolima.manager.finance.controllers.budgets.response.UpdateBudgetsResponse;
 import pt.flaviolima.manager.finance.model.BudgetsModel;
 import pt.flaviolima.manager.finance.model.UserModel;
-import pt.flaviolima.manager.finance.service.budget.BudgetDoesNotExistException;
-import pt.flaviolima.manager.finance.service.budget.BudgetNotFoundException;
-import pt.flaviolima.manager.finance.service.budget.BudgetTitleAlreadyInUseException;
 import pt.flaviolima.manager.finance.service.budget.BudgetsService;
 
 import java.util.ArrayList;
@@ -37,20 +33,15 @@ public class BudgetsController {
     public ResponseEntity<CreateBudgetsResponse> createBudget(@Valid @RequestBody CreateBudgetsRequest createBudgetsRequest, Authentication authentication) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
 
-        BudgetsModel budgetsModel;
-        try {
-            budgetsModel = budgetsService.createBudget(
-                    createBudgetsRequest.getTitle(),
-                    userModel,
-                    createBudgetsRequest.getMaxValue(),
-                    createBudgetsRequest.getStartDate(),
-                    createBudgetsRequest.getEndDate(),
-                    createBudgetsRequest.isRecurrent(),
-                    createBudgetsRequest.getCategoriesModel()
-            );
-        } catch (BudgetTitleAlreadyInUseException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        BudgetsModel budgetsModel = budgetsService.createBudget(
+                createBudgetsRequest.getTitle(),
+                userModel,
+                createBudgetsRequest.getMaxValue(),
+                createBudgetsRequest.getStartDate(),
+                createBudgetsRequest.getEndDate(),
+                createBudgetsRequest.isRecurrent(),
+                createBudgetsRequest.getCategoriesModel()
+        );
 
         BudgetsDTO budgets = new BudgetsDTO(
                 budgetsModel.getId(),
@@ -74,38 +65,31 @@ public class BudgetsController {
             Authentication authentication
         ) {
             UserModel userModel = (UserModel) authentication.getPrincipal();
-            try {
-                BudgetsModel budgetsModel = budgetsService.updateBudget(
-                        updateBudgetsRequest.getId(),
-                        userModel,
-                        updateBudgetsRequest.getTitle(),
-                        updateBudgetsRequest.getMaxValue(),
-                        updateBudgetsRequest.getStartDate(),
-                        updateBudgetsRequest.getEndDate(),
-                        updateBudgetsRequest.isRecurrent()
-                );
+            BudgetsModel budgetsModel = budgetsService.updateBudget(
+                    updateBudgetsRequest.getId(),
+                    userModel,
+                    updateBudgetsRequest.getTitle(),
+                    updateBudgetsRequest.getMaxValue(),
+                    updateBudgetsRequest.getStartDate(),
+                    updateBudgetsRequest.getEndDate(),
+                    updateBudgetsRequest.isRecurrent()
+            );
 
-                BudgetsDTO budget = new BudgetsDTO(
-                        budgetsModel.getId(),
-                        budgetsModel.getTitle(),
-                        budgetsModel.getCreatedAt(),
-                        budgetsModel.getUpdatedAt(),
-                        budgetsModel.getMaxValueCents(),
-                        budgetsModel.getStartDate(),
-                        budgetsModel.getEndDate(),
-                        budgetsModel.isRecurrent(),
-                        budgetsModel.getCategory()
+            BudgetsDTO budget = new BudgetsDTO(
+                    budgetsModel.getId(),
+                    budgetsModel.getTitle(),
+                    budgetsModel.getCreatedAt(),
+                    budgetsModel.getUpdatedAt(),
+                    budgetsModel.getMaxValueCents(),
+                    budgetsModel.getStartDate(),
+                    budgetsModel.getEndDate(),
+                    budgetsModel.isRecurrent(),
+                    budgetsModel.getCategory()
 
-                );
+            );
 
-                UpdateBudgetsResponse updateBudgetsResponse = new UpdateBudgetsResponse(budget);
-                return ResponseEntity.ok(updateBudgetsResponse);
-
-            } catch (BudgetDoesNotExistException exception) {
-                return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-            }
-
-
+            UpdateBudgetsResponse updateBudgetsResponse = new UpdateBudgetsResponse(budget);
+            return ResponseEntity.ok(updateBudgetsResponse);
 
         }
     //get
@@ -138,12 +122,7 @@ public class BudgetsController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBudget(Authentication authentication, @PathVariable("id") long budgetsModelId) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
-        try {
-            budgetsService.deleteBudget(userModel, budgetsModelId);
-        } catch(BudgetNotFoundException exception){
-            return ResponseEntity.status(HttpStatusCode.valueOf(200)).build();
-        }
-
+        budgetsService.deleteBudget(userModel, budgetsModelId);
         return ResponseEntity.noContent().build();
     }
 

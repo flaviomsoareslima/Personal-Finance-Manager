@@ -10,7 +10,7 @@ public interface CategoriesRepository extends CrudRepository<CategoriesModel, Lo
 
     CategoriesModel findById(long id);
     CategoriesModel findByTypeCategoryAndUser(String typeCategory, UserModel userModel);
-    List<CategoriesModel> findByUserOrUserIsNullList(UserModel user);
+    List<CategoriesModel> findByUserOrUserIsNull(UserModel user);
     CategoriesModel findByUserAndId(UserModel userModel, long categoriesId);
 
 }

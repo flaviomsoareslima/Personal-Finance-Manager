@@ -10,13 +10,14 @@ public class TransactionTypesModel {
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id")
     private long id;
+    @Enumerated(EnumType.STRING)
     @Column(name = "type_transaction", nullable = false, unique = true)
-    private String typeTransaction;
+    private TransactionType typeTransaction;
 
     public TransactionTypesModel() {
     }
 
-    public TransactionTypesModel(long id, String typeTransaction) {
+    public TransactionTypesModel(long id, TransactionType typeTransaction) {
         this.id = id;
         this.typeTransaction = typeTransaction;
     }
@@ -29,11 +30,11 @@ public class TransactionTypesModel {
         this.id = id;
     }
 
-    public String getTypeTransaction() {
+    public TransactionType getTypeTransaction() {
         return typeTransaction;
     }
 
-    public void setTypeTransaction(String typeTransaction) {
+    public void setTypeTransaction(TransactionType typeTransaction) {
         this.typeTransaction = typeTransaction;
     }
 }

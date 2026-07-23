@@ -1,10 +1,7 @@
 package pt.flaviolima.manager.finance.controllers.transactions.request;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
-import pt.flaviolima.manager.finance.model.AccountsModel;
-import pt.flaviolima.manager.finance.model.CategoriesModel;
-import pt.flaviolima.manager.finance.model.TransactionTypesModel;
+import pt.flaviolima.manager.finance.model.TransactionType;
 
 import java.time.Instant;
 
@@ -14,21 +11,22 @@ public class UpdateTransactionRequest {
     private long id;
     @Positive
     private Long valueTransactionCents;
-    private String transactionType;
+    private TransactionType transactionType;
     private Instant occurredAt;
-    private String category;
+
+    private long categoryId;
     private String title;
     private String transactionDescription;
 
     public UpdateTransactionRequest() {
     }
 
-    public UpdateTransactionRequest(long id, Long valueTransactionCents, String transactionType, Instant occurredAt, String category, String title, String transactionDescription) {
+    public UpdateTransactionRequest(long id, Long valueTransactionCents, TransactionType transactionType, Instant occurredAt, long categoryId, String title, String transactionDescription) {
         this.id = id;
         this.valueTransactionCents = valueTransactionCents;
         this.transactionType = transactionType;
         this.occurredAt = occurredAt;
-        this.category = category;
+        this.categoryId = categoryId;
         this.title = title;
         this.transactionDescription = transactionDescription;
     }
@@ -49,11 +47,11 @@ public class UpdateTransactionRequest {
         this.valueTransactionCents = valueTransactionCents;
     }
 
-    public String getTransactionType() {
+    public TransactionType getTransactionType() {
         return transactionType;
     }
 
-    public void setTransactionType(String transactionType) {
+    public void setTransactionType(TransactionType transactionType) {
         this.transactionType = transactionType;
     }
 
@@ -65,12 +63,12 @@ public class UpdateTransactionRequest {
         this.occurredAt = occurredAt;
     }
 
-    public String getCategory() {
-        return category;
+    public long getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public void setCategoryId(long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public String getTitle() {

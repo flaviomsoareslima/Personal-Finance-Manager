@@ -36,16 +36,11 @@ public class AccountsController {
     @PostMapping("/")
     public ResponseEntity<CreateAccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest createAccountRequest, Authentication authentication) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
-        AccountsModel accountsModel;
-        try {
-            accountsModel = accountsService.createAccount(
-                    createAccountRequest.getTitle(),
-                    createAccountRequest.getDescriptionAccount(),
-                    createAccountRequest.getTypeAccountModelId(),
-                    userModel);
-        } catch (TitleAlreadyInUseException | TypeAccountNullException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        AccountsModel accountsModel = accountsService.createAccount(
+                createAccountRequest.getTitle(),
+                createAccountRequest.getDescriptionAccount(),
+                createAccountRequest.getTypeAccountModelId(),
+                userModel);
         if (accountsModel == null) {
             return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
         }
@@ -68,32 +63,26 @@ public class AccountsController {
         if (userModel == null) {
             return ResponseEntity.status(HttpStatusCode.valueOf(400)).build();
         }
-        try {
-            AccountsModel accountsModel = accountsService.updateAccount(
-                    updateAccountRequest.getId(),
-                    updateAccountRequest.getTitle(),
-                    updateAccountRequest.getDescriptionAccount(),
-                    userModel
-            );
+        AccountsModel accountsModel = accountsService.updateAccount(
+                updateAccountRequest.getId(),
+                updateAccountRequest.getTitle(),
+                updateAccountRequest.getDescriptionAccount(),
+                userModel
+        );
 
-            AccountDTO account = new AccountDTO(
-                    accountsModel.getId(),
-                    accountsModel.getTitle(),
-                    accountsModel.getDescriptionAccount(),
-                    accountsModel.getTypeAccount(),
-                    accountsModel.getBalanceCents(),
-                    accountsModel.getCreatedAt(),
-                    accountsModel.getUpdatedAt()
-            );
+        AccountDTO account = new AccountDTO(
+                accountsModel.getId(),
+                accountsModel.getTitle(),
+                accountsModel.getDescriptionAccount(),
+                accountsModel.getTypeAccount(),
+                accountsModel.getBalanceCents(),
+                accountsModel.getCreatedAt(),
+                accountsModel.getUpdatedAt()
+        );
 
-            UpdateAccountResponse updateAccountResponse = new UpdateAccountResponse(account);
+        UpdateAccountResponse updateAccountResponse = new UpdateAccountResponse(account);
 
-            return ResponseEntity.ok(updateAccountResponse);
-        } catch (AccountDoesNotBelongToUserException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(403)).build();
-        } catch (RequiredAccountFieldEmptyException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(400)).build();
-        }
+        return ResponseEntity.ok(updateAccountResponse);
 
 
     }
@@ -129,14 +118,7 @@ public class AccountsController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAccount(Authentication authentication, @PathVariable("id") long accountsModelId) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
-       try {
-           accountsService.deleteAccount(userModel, accountsModelId);
-       } catch (AccountNotFoundException exception){
-           return ResponseEntity.status(HttpStatusCode.valueOf(403)).build();
-        }
-
-
-
+        accountsService.deleteAccount(userModel, accountsModelId);
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,13 +1,13 @@
 package pt.flaviolima.manager.finance.controllers.transactions.response;
 
-import java.math.BigDecimal;
 import java.time.Instant;
+import pt.flaviolima.manager.finance.model.TransactionType;
 
 public class TransactionsDTO {
 
     private long id;
     private long valueTransactionCents;
-    private String transactionType;
+    private TransactionType transactionType;
     private Instant createAt;
     private Instant updateAt;
     private Instant occurredAt;
@@ -19,7 +19,7 @@ public class TransactionsDTO {
     public TransactionsDTO() {
     }
 
-    public TransactionsDTO(long id, long valueTransactionCents, String transactionType, Instant createAt, Instant updateAt, Instant occurredAt, String category, String title, long accountId, String transactionDescription) {
+    public TransactionsDTO(long id, long valueTransactionCents, TransactionType transactionType, Instant createAt, Instant updateAt, Instant occurredAt, String category, String title, long accountId, String transactionDescription) {
         this.id = id;
         this.valueTransactionCents = valueTransactionCents;
         this.transactionType = transactionType;
@@ -48,11 +48,11 @@ public class TransactionsDTO {
         this.valueTransactionCents = valueTransactionCents;
     }
 
-    public String getTransactionType() {
+    public TransactionType getTransactionType() {
         return transactionType;
     }
 
-    public void setTransactionType(String transactionType) {
+    public void setTransactionType(TransactionType transactionType) {
         this.transactionType = transactionType;
     }
 

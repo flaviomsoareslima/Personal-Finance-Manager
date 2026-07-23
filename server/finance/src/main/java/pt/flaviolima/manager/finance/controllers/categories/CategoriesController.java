@@ -38,12 +38,8 @@ public class CategoriesController {
         UserModel userModel = (UserModel) authentication.getPrincipal();
 
 
-        CategoriesModel categoriesModel;
-        try {
-            categoriesModel = categoriesService.createCategory(createCategoryRequest.getTypeCategory(), userModel);
-        } catch (CategoryAlreadyExistsException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        CategoriesModel categoriesModel = categoriesService.createCategory(
+                createCategoryRequest.getTypeCategory(), userModel);
 
         if (categoriesModel == null) {
             return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
@@ -63,13 +59,7 @@ public class CategoriesController {
     @PutMapping("/")
     public ResponseEntity<UpdateCategoriesResponse> updateCategory(@Valid @RequestBody CategoriesModel categoriesModel, String typeCategory, Authentication authentication) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
-        try {
-            categoriesModel = categoriesService.updateCategories(categoriesModel, typeCategory, userModel);
-        } catch (CategoryDoesNotBelongToUserException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(403)).build();
-        } catch (CategoryTypeEmptyException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(400)).build();
-        }
+        categoriesModel = categoriesService.updateCategories(categoriesModel, typeCategory, userModel);
 
         CategoriesDTO category = new CategoriesDTO(
                 categoriesModel.getId(),
@@ -114,12 +104,7 @@ public class CategoriesController {
     ) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
 
-        try {
-            categoriesService.deleteCategories(userModel, categoriesModelId);
-        } catch(CategoryNotFoundException exception){
-            return ResponseEntity.status(HttpStatusCode.valueOf(403)).build();
-        }
-
+        categoriesService.deleteCategories(userModel, categoriesModelId);
         return ResponseEntity.noContent().build();
     }
 }

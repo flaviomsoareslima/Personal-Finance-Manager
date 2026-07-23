@@ -1,23 +1,23 @@
 package pt.flaviolima.manager.finance.controllers.transactions;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.function.EntityResponse;
-import pt.flaviolima.manager.finance.controllers.categories.response.UpdateCategoriesResponse;
 import pt.flaviolima.manager.finance.controllers.transactions.request.CreateTransactionRequest;
 import pt.flaviolima.manager.finance.controllers.transactions.request.UpdateTransactionRequest;
 import pt.flaviolima.manager.finance.controllers.transactions.response.*;
 
 import pt.flaviolima.manager.finance.model.*;
-import pt.flaviolima.manager.finance.service.categories.CategoryDoesNotBelongToUserException;
-import pt.flaviolima.manager.finance.service.categories.CategoryNotFoundException;
 import pt.flaviolima.manager.finance.service.transactions.*;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,47 +37,36 @@ public class TransactionsController {
             Authentication authentication
     ) {
 
-        try {
-            UserModel userModel = (UserModel) authentication.getPrincipal();
+        UserModel userModel = (UserModel) authentication.getPrincipal();
 
 
-            TransactionsModel transactionsModel = transactionsService.createTransaction(
-                    createTransactionRequest,
-                    userModel
-            );
+        TransactionsModel transactionsModel = transactionsService.createTransaction(
+                createTransactionRequest,
+                userModel
+        );
 
-            TransactionTypesModel transactionTypesModel = transactionsModel.getTransactionType();
-            String transactionType = transactionTypesModel.getTypeTransaction();
+        CategoriesModel categoriesModel = transactionsModel.getCategory();
+        String category = categoriesModel.getTypeCategory();
 
-            CategoriesModel categoriesModel = transactionsModel.getCategory();
-            String category = categoriesModel.getTypeCategory();
-            AccountsModel accountsModel = transactionsModel.getAccount();
-            long accountsModelId = accountsModel.getId();
+        TransactionsDTO transactionsDTO = new TransactionsDTO(
+                transactionsModel.getId(),
+                transactionsModel.getValueTransactionCents(),
+                transactionsModel.getTransactionType().getTypeTransaction(),
+                transactionsModel.getCreatedAt(),
+                transactionsModel.getUpdatedAt(),
+                transactionsModel.getOccurredAt(),
+                category,
+                transactionsModel.getTitle(),
+                transactionsModel.getAccount().getId(),
+                transactionsModel.getTransactionDescription()
 
-            TransactionsDTO transactionsDTO = new TransactionsDTO(
-                  transactionsModel.getId(),
-                    transactionsModel.getValueTransactionCents(),
-                    transactionType,
-                    transactionsModel.getCreatedAt(),
-                    transactionsModel.getUpdatedAt(),
-                    transactionsModel.getOccurredAt(),
-                    category,
-                    transactionsModel.getTitle(),
-                    transactionsModel.getAccount().getId(),
-                    transactionsModel.getTransactionDescription()
+        );
 
-            );
-
-            CreateTransactionResponse createTransactionResponse = new CreateTransactionResponse(transactionsDTO);
+        CreateTransactionResponse createTransactionResponse = new CreateTransactionResponse(transactionsDTO);
 
 
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(createTransactionResponse);
-
-        } catch (InvalidAccountCategoryOrTypeException | NegativeTransactionValueException |
-                 NoIncomeNorExpenseSelectedException | CategoryDoesNotBelongToUserException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(createTransactionResponse);
 
 
     }
@@ -85,7 +74,7 @@ public class TransactionsController {
     @GetMapping("/{id}")
     public ResponseEntity<GetTransactionByIdResponse> GetTransaction(Authentication authentication, @PathVariable("id") long transactionId) {
 
-        try {
+
             UserModel userModel = (UserModel) authentication.getPrincipal();
 
             TransactionsModel transactionsModel = transactionsService.getTransaction(userModel, transactionId);
@@ -107,40 +96,68 @@ public class TransactionsController {
             GetTransactionByIdResponse getTransactionResponseById = new GetTransactionByIdResponse(transactionsDTO);
 
             return ResponseEntity.ok(getTransactionResponseById);
-        } catch (TransactionNotFoundException exception) {
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
+        
 
     }
 
     @GetMapping("/")
-    public ResponseEntity<GetTransactionResponse> GetTransactions(Authentication authentication) {
-        UserModel userModel = (UserModel) authentication.getPrincipal();
-
-        List<TransactionsModel> transactionsModel = transactionsService.getTransactions(userModel);
-        List<TransactionsDTO> transactions = new ArrayList<>();
-
-        for(TransactionsModel model : transactionsModel) {
-            TransactionsDTO transactionsDTO = new TransactionsDTO(
-                    model.getId(),
-                    model.getValueTransactionCents(),
-                    model.getTransactionType().getTypeTransaction(),
-                    model.getCreatedAt(),
-                    model.getUpdatedAt(),
-                    model.getOccurredAt(),
-                    model.getCategory().getTypeCategory(),
-                    model.getTitle(),
-                    model.getAccount().getId(),
-                    model.getTransactionDescription()
-            );
-            transactions.add(transactionsDTO);
+    public ResponseEntity<GetTransactionResponse> getTransactions(
+            Authentication authentication,
+            @RequestParam(required = false) Long accountId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) TransactionType type,
+            @RequestParam(required = false) Instant startDate,
+            @RequestParam(required = false) Instant endDate,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "occurredAt") String sort,
+            @RequestParam(defaultValue = "desc") String order
+    ) {
+        if (page < 0 || size < 1 || size > 100) {
+            return ResponseEntity.badRequest().build();
         }
 
+        Sort.Direction direction = "asc".equalsIgnoreCase(order)
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        Pageable pageable = PageRequest.of(page, size, direction, sort);
+        UserModel user = (UserModel) authentication.getPrincipal();
 
 
-        GetTransactionResponse getTransactionResponse = new GetTransactionResponse(transactions);
+        Page<TransactionsModel> result = transactionsService.getFilteredTransactions(
+                user, accountId, categoryId, type,
+                startDate, endDate, search, pageable
+        );
 
-        return ResponseEntity.ok(getTransactionResponse);
+        List<TransactionsDTO> transactions = result.getContent()
+                .stream()
+                .map(this::toDto)
+                .toList();
+
+        return ResponseEntity.ok(new GetTransactionResponse(transactions));
+
+    }
+
+    @GetMapping("/period")
+    public ResponseEntity<GetTransactionResponse> getTransactionsByPeriod(
+            Authentication authentication,
+            @RequestParam Instant startDate,
+            @RequestParam Instant endDate
+    ) {
+
+            UserModel userModel = (UserModel) authentication.getPrincipal();
+            List<TransactionsModel> transactionsModel = transactionsService
+                    .getTransactionsByPeriod(userModel, startDate, endDate);
+            List<TransactionsDTO> transactions = new ArrayList<>();
+
+            for (TransactionsModel model : transactionsModel) {
+                transactions.add(toDto(model));
+            }
+
+            return ResponseEntity.ok(new GetTransactionResponse(transactions));
+
     }
 
     @PutMapping("/")
@@ -148,7 +165,7 @@ public class TransactionsController {
 
 
 
-        try {
+
 
             UserModel userModel = (UserModel) authentication.getPrincipal();
             TransactionsModel transactionsModel = transactionsService.updateTransaction(userModel, updateTransactionRequest);
@@ -171,10 +188,6 @@ public class TransactionsController {
 
             return ResponseEntity.ok(updateTransactionResponse);
 
-        } catch (TransactionNotFoundException | NonExistingTransactionTypeException | CategoryNotFoundException exception){
-            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-        }
-
 
     }
 
@@ -185,12 +198,25 @@ public class TransactionsController {
     ) {
         UserModel userModel = (UserModel) authentication.getPrincipal();
 
-        try {
+
             transactionsService.deleteTransaction(userModel, transactionModelId);
-        } catch(TransactionNotFoundException exception){
-            return ResponseEntity.status(HttpStatusCode.valueOf(403)).build();
-        }
+
 
         return ResponseEntity.noContent().build();
+    }
+
+    private TransactionsDTO toDto(TransactionsModel transaction) {
+        return new TransactionsDTO(
+                transaction.getId(),
+                transaction.getValueTransactionCents(),
+                transaction.getTransactionType().getTypeTransaction(),
+                transaction.getCreatedAt(),
+                transaction.getUpdatedAt(),
+                transaction.getOccurredAt(),
+                transaction.getCategory().getTypeCategory(),
+                transaction.getTitle(),
+                transaction.getAccount().getId(),
+                transaction.getTransactionDescription()
+        );
     }
 }
